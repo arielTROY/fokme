@@ -1,0 +1,18 @@
+# fokme bundled default omp configuration.
+#
+# The installer applies this via `omp config set` ONLY when your global config
+# has no modelRoles yet — existing role assignments are never overwritten.
+# Every fokme hunt also pins these roles with CLI flags at launch time, so
+# hunts use ox-alpha even if you later change your global defaults.
+#
+# Model: OpenRouter "stealth/ox-alpha" (1M context / 131K max output).
+# Requires: OPENROUTER_API_KEY (the fokme TUI writes it to ~/.omp/agent/.env).
+
+modelRoles:
+  default: openrouter/stealth/ox-alpha
+  smol: openrouter/stealth/ox-alpha
+  slow: openrouter/stealth/ox-alpha
+  task: openrouter/stealth/ox-alpha
+  plan: openrouter/stealth/ox-alpha
+
+defaultThinkingLevel: high
