@@ -1,8 +1,11 @@
-# fokme installer — Windows (PowerShell 5+ / Windows Terminal)
+﻿# fokme installer — Windows (PowerShell 5+ / Windows Terminal)
 #
-# One line:
-#   irm https://raw.githubusercontent.com/OWNER/fokme/main/install.ps1 | iex
+# One line — PowerShell:
+#   irm https://raw.githubusercontent.com/arielTROY/fokme/main/install.ps1 | iex
+# One line — Command Prompt (cmd):
+#   powershell -NoProfile -Command "irm https://raw.githubusercontent.com/arielTROY/fokme/main/install.ps1 | iex"
 #
+# iex-safe: never calls `exit`, so a piped run can't close your shell.
 # What it does:
 #   1. ensures Node.js >= 20 (winget install if missing)
 #   2. installs omp (npm i -g @oh-my-pi/pi-coding-agent)
@@ -19,7 +22,7 @@ $ModelId  = 'openrouter/stealth/ox-alpha'
 $RolesJson = '{"default":"' + $ModelId + '","smol":"' + $ModelId + '","slow":"' + $ModelId + '","task":"' + $ModelId + '","plan":"' + $ModelId + '"}'
 
 function Step($msg) { Write-Host ""; Write-Host ("▶ " + $msg) -ForegroundColor Cyan }
-function Die($msg)  { Write-Host ("✗ " + $msg) -ForegroundColor Red; exit 1 }
+function Die($msg)  { throw "fokme install failed: $msg" }
 
 # ---------------------------------------------------------------- 1. node
 $needNode = $true
@@ -29,6 +32,9 @@ try {
 } catch {}
 if ($needNode) {
   Step "Installing Node.js LTS (winget)"
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Die "winget is unavailable and Node.js >= 18 is missing. Install Node from https://nodejs.org then rerun."
+  }
   & winget install --id OpenJS.NodeJS.LTS --silent --accept-package-agreements --accept-source-agreements
   if ($LASTEXITCODE -ne 0) { Die "winget could not install Node.js. Install from https://nodejs.org then rerun." }
   # refresh PATH for this session
@@ -81,11 +87,11 @@ $binDir = Join-Path $fokmeHome 'bin'
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 $shim = Join-Path $binDir 'fokme.cmd'
 Set-Content -Path $shim -Encoding ASCII -Value "@echo off`r`nnode `"$fokmeHome\bin\fokme.js`" %*"
-
 $userPath = [Environment]::GetEnvironmentVariable('Path','User')
+if ([string]::IsNullOrEmpty($userPath)) { $userPath = '' }
 if ($userPath -notlike "*$binDir*") {
-  [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ';' + $binDir), 'User')
-  Write-Host "added $binDir to your user PATH (new terminals get \`fokme\`)" -ForegroundColor DarkGray
+  [Environment]::SetEnvironmentVariable('Path', (($userPath.TrimEnd(';')) + ';' + $binDir), 'User')
+  Write-Host "added $binDir to your user PATH (new terminals get 'fokme')" -ForegroundColor DarkGray
 }
 $env:Path += ';' + $binDir
 
@@ -108,7 +114,6 @@ Write-Host " agents: ~\.omp\agent\agents\fokme-*.md"
 Write-Host " model:  $ModelId"
 Write-Host " next:   you will be asked for your OpenRouter key + bounty URL"
 Write-Host ("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━") -ForegroundColor Cyan
-Write-Host ""
-
+# Launch fokme. iex-safe: only a saved-file run may set a process exit code.
 & node "$fokmeHome\bin\fokme.js" @args
-exit $LASTEXITCODE
+if ($PSCommandPath) { exit $LASTEXITCODE }

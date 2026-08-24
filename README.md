@@ -26,11 +26,19 @@ fokme is a tool for **authorized bug bounty research only**. It hunts against th
 curl -fsSL https://raw.githubusercontent.com/arielTROY/fokme/main/install.sh | bash
 ```
 
-### Windows (Command Prompt or PowerShell)
+### Windows — PowerShell
 
 ```powershell
-curl -fsSL https://raw.githubusercontent.com/arielTROY/fokme/main/install.ps1 -o "%TEMP%\fokme-install.ps1" && powershell -ExecutionPolicy Bypass -File "%TEMP%\fokme-install.ps1"
+irm https://raw.githubusercontent.com/arielTROY/fokme/main/install.ps1 | iex
 ```
+
+### Windows — Command Prompt (cmd)
+
+```bat
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/arielTROY/fokme/main/install.ps1 | iex"
+```
+
+> The installer is **iex-safe**: it never calls `exit`, so a piped run can't close your shell, and a failed step surfaces as a red error instead of killing your terminal.
 
 > **Forking this repo?** The installers default to `arielTROY/fokme`. Change the `REPO` variable at the top of `install.sh` (and `$Repo` in `install.ps1`) to your own slug — then your users get true one-liners.
 
